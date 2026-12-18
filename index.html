@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Borz Movie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F1A2B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1A2B; --surface:#172740; --surface-2:#1F3354;
+  --amber:#F4B63F; --amber-ink:#2A1C00;
+  --text:#EEF2F7; --muted:#93A3B8; --danger:#E5604D;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:48px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(15,26,43,.94);backdrop-filter:blur(8px);
+  padding:12px 16px;display:flex;gap:12px;align-items:center}
+.logo{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.logo span{color:var(--amber)}
+.search{flex:1;min-width:0;background:var(--surface);border:1px solid var(--surface-2);color:var(--text);
+  border-radius:999px;padding:10px 16px;font:inherit;font-size:16px}
+.search::placeholder{color:var(--muted)}
+
+/* genres */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:999px;background:var(--surface);color:var(--muted);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);font-weight:600}
+
+/* hero */
+.hero{margin:4px 16px 8px;border-radius:20px;overflow:hidden;position:relative;min-height:340px;
+  display:flex;align-items:flex-end;background:var(--surface-2)}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center top}
+.hero-bg.ph{background:linear-gradient(160deg,var(--surface-2),#0B1424)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(15,26,43,.97) 8%,rgba(15,26,43,.15) 70%)}
+.hero-body{position:relative;z-index:1;padding:20px}
+.hero-tag{color:var(--amber);font-weight:600;font-size:14px;margin-bottom:6px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.05;letter-spacing:-.025em}
+.hero p{color:#C9D3E0;margin:8px 0 16px;max-width:52ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.btn{display:inline-block;background:var(--amber);color:var(--amber-ink);font-weight:600;padding:12px 24px;border-radius:12px}
+
+/* grid */
+.section-title{font-family:var(--display);font-weight:600;font-size:20px;padding:20px 16px 12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:0 16px}
+.card{text-align:left;display:block;width:100%}
+.poster{aspect-ratio:2/3;border-radius:12px;background-size:cover;background-position:center;background-color:var(--surface);
+  display:flex;align-items:flex-end;padding:10px;overflow:hidden;position:relative}
+.poster.ph{background-image:linear-gradient(160deg,var(--surface-2),#0B1424)}
+.poster .ph-title{font-family:var(--display);font-weight:800;font-size:18px;line-height:1.1}
+.card h3{font-size:15px;font-weight:600;margin-top:8px;line-height:1.25}
+.card .meta{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* states */
+.state{padding:48px 24px;text-align:center;color:var(--muted)}
+.state strong{display:block;color:var(--text);font-family:var(--display);font-size:20px;margin-bottom:6px}
+.state.error strong{color:var(--danger)}
+.skeleton .poster{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none}
+.sheet.open{display:block}
+.sheet-bar{position:sticky;top:0;z-index:2;padding:12px 16px;background:rgba(15,26,43,.94);backdrop-filter:blur(8px)}
+.back{padding:8px 14px;border-radius:999px;background:var(--surface);font-weight:500}
+.sheet-body{padding:8px 16px 40px;max-width:760px;margin:0 auto}
+.player{aspect-ratio:16/9;width:100%;border-radius:14px;background:#000;overflow:hidden;position:relative;margin-bottom:16px}
+.player video,.player iframe{width:100%;height:100%;border:0;display:block}
+.player .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background-size:cover;background-position:center}
+.player .play::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.player .play span{position:relative}
+.sheet h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.sheet .meta{color:var(--muted);margin:6px 0 14px}
+.sheet .desc{line-height:1.6;color:#C9D3E0;max-width:62ch}
+
+@media (min-width:640px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .hero{min-height:420px}
+  .hero h1{font-size:46px}
+}
+@media (min-width:1000px){
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .top,.chips,.grid,.section-title{max-width:1200px;margin-left:auto;margin-right:auto}
+  .hero{max-width:1168px;margin-left:auto;margin-right:auto}
+}
+@media (prefers-reduced-motion:reduce){.skeleton .poster{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">Borz<span>Movie</span></div>
+  <input id="q" class="search" type="search" placeholder="Search movies" aria-label="Search movies" autocomplete="off">
+</header>
+
+<nav id="chips" class="chips" aria-label="Genres"></nav>
+<main id="main"></main>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Movie details">
+  <div class="sheet-bar"><button class="back" id="close">Back</button></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ============ CONFIG: paste your Supabase values here ============ */
+const SUPABASE_URL = "";        // e.g. https://abcdxyz.supabase.co
+const SUPABASE_ANON_KEY = "";   // the "anon public" key (safe to put in a public site)
+/* ================================================================== */
+
+const DEMO = [
+  {id:"d1",title:"Midnight Express Lane",year:2024,genre:"Action, Thriller",description:"A night courier discovers the parcel he is carrying was never meant to arrive. Demo movie: add real ones from the admin panel.",poster_url:"",video_url:""},
+  {id:"d2",title:"Monsoon Hearts",year:2023,genre:"Romance, Drama",description:"Two strangers share one umbrella and one very long rainy season in Galle.",poster_url:"",video_url:""},
+  {id:"d3",title:"The Last Reel",year:2022,genre:"Drama",description:"The final projectionist of an old cinema fights to keep the lights on.",poster_url:"",video_url:""},
+  {id:"d4",title:"Kuru Kuru Kids",year:2024,genre:"Comedy, Family",description:"Five cousins, one grandmother's mango tree, and a very big misunderstanding.",poster_url:"",video_url:""}
+];
+
+const $ = s => document.querySelector(s);
+const main = $("#main"), chipsEl = $("#chips"), sheet = $("#sheet"), sheetBody = $("#sheetBody");
+let movies = [], genre = "All", query = "", demo = false;
+
+function el(tag, props = {}, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(props)){
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c && n.append(c));
+  return n;
+}
+function safeUrl(u){
+  try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; }
+  catch { return ""; }
+}
+function cssUrl(u){ const s = safeUrl(u); return s ? `url("${s.replace(/"/g,"%22")}")` : ""; }
+const genresOf = m => (m.genre || "").split(",").map(s => s.trim()).filter(Boolean);
+const metaOf = m => [m.year, genresOf(m).join(", ")].filter(Boolean).join(" · ");
+
+async function load(){
+  showSkeleton();
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY){
+    demo = true; movies = DEMO; return render();
+  }
+  try {
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data, error } = await db.from("movies").select("*").order("created_at", { ascending:false });
+    if (error) throw error;
+    movies = data || [];
+    render();
+  } catch (e){
+    main.replaceChildren(el("div",{class:"state error"},
+      el("strong",{text:"Couldn't load movies"}),
+      el("span",{text:"Check your connection and refresh. (" + (e.message || "unknown error") + ")"})));
+  }
+}
+
+function showSkeleton(){
+  const g = el("div",{class:"grid skeleton"});
+  for (let i=0;i<6;i++) g.append(el("div",{},el("div",{class:"poster"})));
+  main.replaceChildren(g);
+}
+
+function renderChips(){
+  const all = ["All", ...new Set(movies.flatMap(genresOf))];
+  chipsEl.replaceChildren(...all.map(g =>
+    el("button",{class:"chip","aria-pressed":String(g===genre),text:g,onclick:()=>{genre=g;render();}})));
+}
+
+function posterEl(m){
+  const u = cssUrl(m.poster_url);
+  const p = el("div",{class:"poster" + (u ? "" : " ph")});
+  if (u) p.style.backgroundImage = u; else p.append(el("div",{class:"ph-title",text:m.title}));
+  return p;
+}
+
+function render(){
+  renderChips();
+  const q = query.trim().toLowerCase();
+  const list = movies.filter(m =>
+    (genre === "All" || genresOf(m).includes(genre)) &&
+    (!q || (m.title||"").toLowerCase().includes(q)));
+  const nodes = [];
+
+  if (!movies.length){
+    main.replaceChildren(el("div",{class:"state"},
+      el("strong",{text:"No movies yet"}),
+      el("span",{text:"Upload your first movie from the admin panel and it will show up here."})));
+    return;
+  }
+
+  if (genre === "All" && !q){
+    const h = movies[0], u = cssUrl(h.poster_url);
+    const bg = el("div",{class:"hero-bg" + (u ? "" : " ph")});
+    if (u) bg.style.backgroundImage = u;
+    nodes.push(el("section",{class:"hero"}, bg,
+      el("div",{class:"hero-body"},
+        el("div",{class:"hero-tag",text: demo ? "Demo preview" : "Latest upload"}),
+        el("h1",{text:h.title}),
+        el("p",{text:h.description || ""}),
+        el("button",{class:"btn",text:"Watch now",onclick:()=>openMovie(h)}))));
+  }
+
+  nodes.push(el("h2",{class:"section-title",text: q ? "Results" : genre === "All" ? "All movies" : genre}));
+
+  if (!list.length){
+    nodes.push(el("div",{class:"state"},el("strong",{text:"Nothing found"}),
+      el("span",{text:"Try a different title or pick another genre."})));
+  } else {
+    nodes.push(el("div",{class:"grid"}, list.map(m =>
+      el("button",{class:"card",onclick:()=>openMovie(m)},
+        posterEl(m),
+        el("h3",{text:m.title}),
+        el("div",{class:"meta",text:metaOf(m)})))));
+  }
+  main.replaceChildren(...nodes);
+}
+
+function playerFor(m){
+  const box = el("div",{class:"player"});
+  const url = safeUrl(m.video_url);
+  const pu = cssUrl(m.poster_url);
+  const start = () => {
+    if (!url) return;
+    if (/\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(url)){
+      const v = el("video",{controls:"",autoplay:"",playsinline:"",src:url});
+      box.replaceChildren(v);
+    } else {
+      box.replaceChildren(el("iframe",{src:url,allow:"autoplay; fullscreen; picture-in-picture",allowfullscreen:""}));
+    }
+  };
+  const btn = el("button",{class:"play","aria-label":"Play " + m.title,onclick:start},
+    el("span",{class:"btn",text: url ? "Play movie" : "Video not added yet"}));
+  if (pu) btn.style.backgroundImage = pu;
+  box.append(btn);
+  return box;
+}
+
+function openMovie(m){
+  sheetBody.replaceChildren(
+    playerFor(m),
+    el("h2",{text:m.title}),
+    el("div",{class:"meta",text:metaOf(m)}),
+    el("p",{class:"desc",text:m.description || "No description yet."}));
+  sheet.classList.add("open");
+  sheet.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  history.pushState({movie:m.id}, "");
+  $("#close").focus();
+}
+function closeMovie(){
+  if (!sheet.classList.contains("open")) return;
+  sheet.classList.remove("open");
+  sheetBody.replaceChildren();   // stops any playing video
+  document.body.style.overflow = "";
+}
+$("#close").addEventListener("click", () => history.back());
+window.addEventListener("popstate", closeMovie);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sheet.classList.contains("open")) history.back(); });
+$("#q").addEventListener("input", e => { query = e.target.value; render(); });
+
+load();
+</script>
+</body>
+</html>
